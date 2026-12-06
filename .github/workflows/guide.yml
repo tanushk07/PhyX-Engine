@@ -1,0 +1,54 @@
+# Builds the guide site and publishes it with GitHub Pages.
+# One-time setup on GitHub: Settings -> Pages -> Source: "GitHub Actions".
+# Action versions were checked against their release pages on 30 Oct 2026.
+name: Guide site
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "docs/**"
+      - "guide-code/**"
+      - "mkdocs.yml"
+      - "requirements.txt"
+      - ".github/workflows/guide.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Every listing in the guide is included from guide-code/, so the site is only
+      # published if all of that code still compiles.
+      - name: Compile guide-code
+        run: |
+          cmake -S guide-code -B build-guide
+          cmake --build build-guide
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: zensical build --clean --strict
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

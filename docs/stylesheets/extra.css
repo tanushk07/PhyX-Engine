@@ -1,0 +1,8 @@
+/* Interactive widgets are iframes so their scripts and styles never touch the page. */
+iframe.guide-widget { display: block; width: 100%; min-height: 320px; border: 0; margin: 0; }
+/* Figures: widget, video or image with a caption that states the conclusion. */
+.md-typeset figure.guide-figure { margin: 1.4em 0; max-width: 100%; display: block; }
+.md-typeset figure.guide-figure figcaption { max-width: 46rem; margin: 0.4em auto 0; font-size: 0.72rem; text-align: left; }
+.md-typeset video.guide-video { display: block; width: 100%; max-width: 46rem; margin: 0 auto; border-radius: 4px; }
+/* Output blocks (numbers printed by an attempt program) read like a terminal. */
+.md-typeset .output pre code { font-size: 0.72rem; }

@@ -1,0 +1,4 @@
+# Builder for the guide site. Zensical is the successor of Material for MkDocs
+# (Material reaches end of life on 5 May 2027) and reads mkdocs.yml directly.
+zensical==0.0.73
+# Fallback, same mkdocs.yml:  pip install mkdocs-material==9.8.0  then  mkdocs serve

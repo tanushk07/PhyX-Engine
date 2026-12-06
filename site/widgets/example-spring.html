@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example widget: two integrators</title>
+<!-- In the site, widgets live in docs/widgets/ and the kit in docs/widgets/kit/. -->
+<link rel="stylesheet" href="kit/guide-widget.css">
+</head>
+<body>
+<script src="kit/guide-widget.js"></script>
+<script>
+// EXAMPLE ONLY. It shows every kit feature on a mass on a spring.
+// Each attempt's step() is a line-by-line port of the matching C++ attempt program,
+// with the same constants, so the numbers can be checked against the C++ output.
+const k = 20, m = 1;                       // N/m, kg
+const energy = s => 0.5 * k * s.x * s.x + 0.5 * m * s.v * s.v;
+
+GuideWidget.mount({
+  id: 'example-spring',
+  title: 'Mass on a spring: two ways to step forward in time',
+  alt: 'A block on a spring oscillating left and right, with plots of position and energy.',
+  view: { x: [-1.9, 1.9], y: [-0.45, 0.45] },
+  dt: 1 / 120,
+  duration: 6,
+  attempts: [
+    { label: 'Attempt 1: position first',
+      init: () => ({ x: 1, v: 0 }),
+      step: (s, dt) => { const a = -k * s.x / m; s.x += s.v * dt; s.v += a * dt; } },
+    { label: 'Attempt 2: velocity first',
+      init: () => ({ x: 1, v: 0 }),
+      step: (s, dt) => { s.v += (-k * s.x / m) * dt; s.x += s.v * dt; } }
+  ],
+  params: [
+    { id: 'dt', label: 'time step', min: 1 / 240, max: 1 / 15, step: 1 / 240, value: 1 / 120, unit: 's', digits: 4 }
+  ],
+  draw(g, s) {
+    g.grid(0.5);
+    g.line(0, -0.45, 0, 0.45, 'axis', 1, [4, 4]);
+    g.text(0, -0.39, 'rest position', 'muted', { align: 'center' });
+    g.rect(-1.8, 0, 0.08, 0.6, 'ground');
+    const pts = [[-1.76, 0]], n = 14, x0 = -1.66, x1 = s.x - 0.16;
+    for (let i = 0; i <= n; i++) pts.push([x0 + (x1 - x0) * i / n, i === 0 || i === n ? 0 : (i % 2 ? 0.08 : -0.08)]);
+    pts.push([s.x - 0.15, 0]);
+    g.polyline(pts, 'muted', 1.5);
+    g.rect(s.x, 0, 0.3, 0.3, 'c1');
+    g.arrow(s.x, 0.22, s.v * 0.2, 0, 'velocity', 'v');
+  },
+  readouts: [
+    { label: 'energy', unit: 'J', digits: 3, value: s => energy(s), expected: () => 0.5 * k, tolerance: 0.02 },
+    { label: 'position', unit: 'm', digits: 3, value: s => s.x }
+  ],
+  expectedLabel: 'start value',
+  plots: [
+    { label: 'position', series: [{ label: 'x (m)', value: s => s.x }] },
+    { label: 'energy', series: [{ label: 'E (J)', value: s => energy(s), color: 'c2' }], includeZero: true,
+      reference: () => 0.5 * k, referenceLabel: 'energy at start' }
+  ],
+  note: 'Space: play/pause · N: one step · R: reset'
+});
+</script>
+</body>
+</html>

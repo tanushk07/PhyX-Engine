@@ -1,9 +1,5 @@
 #include "RigidBody.h"
 
-#include <iostream>
-#include <ostream>
-
-
 void RigidBody::AddForce(Vec3 force)
 {
     WakeUp();
@@ -27,7 +23,7 @@ void RigidBody::IntegratePosition(float dt)
 void RigidBody::AddForceAtPoint(Vec3 force, Vec3 point)
 {
     WakeUp();
-    torqueAcc+= (point-Position).cross(force) ;
+    torqueAcc+= (point-Position).cross(force);
     forceAcc+=force;
 }
 
